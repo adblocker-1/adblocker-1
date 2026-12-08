@@ -52,6 +52,14 @@ Ready-to-use custom sensors for [Paessler PRTG](https://www.paessler.com/prtg). 
   <a href="https://github.com/adblocker-1/FreeStream"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/freestream-dark.svg"><img src="assets/freestream-light.svg" width="100%" alt="FreeStream: Stream Deck and Wave Link for Linux"></picture></a>
 </p>
 
+## 🎁 Claude Wrapped 2026
+
+<p align="center">
+  <a href="https://claude.ai/artifact/FdwgtDsJT3jF31TMnw3FSU"><img src="assets/claude-wrapped-2026.svg" width="100%" alt="My Claude Wrapped 2026: 16 Claude Code sessions, 7 artifacts, 13 repos. Top genre PRTG monitoring, top artist Sophos, peak month July, favourite hour 8 pm. Claude type: the sensor whisperer."></a>
+  <br>
+  <sub>Plays on its own like a story. <a href="https://claude.ai/artifact/FdwgtDsJT3jF31TMnw3FSU">Swipe through the interactive version</a>.</sub>
+</p>
+
 ## 🧪 Tech I work with
 
 <p align="center">
