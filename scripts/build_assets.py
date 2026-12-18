@@ -18,6 +18,8 @@ OUT = Path(__file__).resolve().parent.parent / "assets"
 # Dashboard Icons (N-able, Apache 2.0). The marks belong to their owners.
 # wipeos.png is the WipeOS app icon (a hard drive wiped with a cloth), not a vendor logo.
 LOGOS = Path(__file__).resolve().parent / "logos"
+# Screenshots and portraits from the projects themselves, embedded as data URIs.
+MEDIA = Path(__file__).resolve().parent / "media"
 
 SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
 MONO = "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace"
@@ -112,7 +114,7 @@ def header(t):
   <text x="{px + 40}" y="{y}" class="mono" font-size="13" fill="{t['muted']}">{name}</text>
   <text x="{px + pw - 20}" y="{y}" class="mono" font-size="13" fill="{t['ok']}" text-anchor="end" font-weight="600">{state}</text>"""
 
-    chips = ["8 PRTG sensors", "3 admin tools", "1 Linux suite"]
+    chips = ["8 PRTG sensors", "3 admin tools", "1 Linux suite", "1 browser game"]
     chip_svg, cx = "", 64
     for c in chips:
         cw = 22 + len(c) * 8.2
@@ -275,12 +277,75 @@ def spacer():
     return '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="156" viewBox="0 0 460 156"/>\n'
 
 
+def media(name):
+    """A file from scripts/media as a data URI (SVGs shown through <img> cannot load other files)."""
+    data = base64.b64encode((MEDIA / name).read_bytes()).decode()
+    return f"data:image/webp;base64,{data}"
+
+
+KUMO_CAST = ["yuna", "takeshi", "ren", "aiko", "kaito", "hikari"]
+
+
+def kumo(t):
+    """Spotlight for Kumo Royale: a game screenshot with a shrinking zone and the six fighters."""
+    w, h = 1200, 300
+    pink = "#f778ba" if t is THEMES["dark"] else "#bf3989"
+    fx, fy, fw, fh = 652, 34, 516, 200
+    zx, zy = fx + fw * .62, fy + fh * .55
+
+    cast = ""
+    for i, name in enumerate(KUMO_CAST):
+        cx, cy, r = 690 + i * 60, 252, 25
+        cast += f"""
+  <g class="bob" style="animation-delay:{i * .35:.2f}s">
+    <circle cx="{cx}" cy="{cy}" r="{r + 3}" fill="{t['panel']}" stroke="{pink if i % 2 == 0 else t['accent1']}" stroke-width="2.5"/>
+    <clipPath id="face{i}"><circle cx="{cx}" cy="{cy}" r="{r}"/></clipPath>
+    <circle cx="{cx}" cy="{cy}" r="{r}" fill="{t['chip']}"/>
+    <image href="{media(f'kumo-{name}.webp')}" x="{cx - r}" y="{cy - r + 3}" width="{2 * r}" height="{2 * r}" clip-path="url(#face{i})"/>
+  </g>"""
+
+    body = f"""<defs>
+  <linearGradient id="kbg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="{t['bg1']}"/><stop offset="1" stop-color="{t['bg2']}"/>
+  </linearGradient>
+  <linearGradient id="kname" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="{pink}"/><stop offset="1" stop-color="{t['accent1']}"/>
+  </linearGradient>
+  <clipPath id="shot"><rect x="{fx}" y="{fy}" width="{fw}" height="{fh}" rx="14"/></clipPath>
+</defs>
+<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="18" fill="url(#kbg)" stroke="{t['border']}"/>
+<text x="64" y="72" class="mono" font-size="14" font-weight="600" fill="{pink}" letter-spacing="2">BROWSER GAME · MULTIPLAYER</text>
+<text x="62" y="128" class="sans" font-size="50" font-weight="700" fill="url(#kname)">Kumo Royale</text>
+<text x="64" y="166" class="sans" font-size="22" fill="{t['text']}">Anime battle royale that runs in the browser</text>
+<text x="64" y="208" class="sans" font-size="16.5" fill="{t['muted']}"><tspan font-weight="700" fill="{t['text']}">3 maps</tspan>  Bergtal, Kirschhof and Tokyo, up to 100 players and bots</text>
+<text x="64" y="236" class="sans" font-size="16.5" fill="{t['muted']}"><tspan font-weight="700" fill="{t['text']}">Solo · Duo · Squad</tspan>  with vehicles, grenades and a dragon drop</text>
+<text x="64" y="266" class="mono" font-size="14" fill="{t['muted']}">JavaScript  ·  three.js  ·  Socket.IO  ·  Node.js</text>
+
+<g clip-path="url(#shot)">
+  <image href="{media('kumo-bergtal.webp')}" x="{fx}" y="{fy}" width="{fw}" height="{fh}" preserveAspectRatio="xMidYMid slice"/>
+  <circle cx="{zx:.0f}" cy="{zy:.0f}" r="150" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="10 7" class="zone"/>
+  <rect x="{fx + 12}" y="{fy + 12}" width="128" height="26" rx="13" fill="#0d1117" fill-opacity=".72"/>
+  <circle cx="{fx + 27}" cy="{fy + 25}" r="4.5" fill="#f778ba" class="pulse"/>
+  <text x="{fx + 38}" y="{fy + 30}" class="mono" font-size="12.5" font-weight="600" fill="#ffffff">ZONE 3 · 0:42</text>
+  <rect x="{fx + fw - 98}" y="{fy + 12}" width="86" height="26" rx="13" fill="#0d1117" fill-opacity=".72"/>
+  <text x="{fx + fw - 55}" y="{fy + 30}" class="mono" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">47 LEFT</text>
+</g>
+<rect x="{fx + .5}" y="{fy + .5}" width="{fw - 1}" height="{fh - 1}" rx="14" fill="none" stroke="{t['border']}"/>{cast}"""
+    style = """  .zone { transform-box: fill-box; transform-origin: center; animation: zone 9s ease-in-out infinite; }
+  @keyframes zone { 0% { transform: scale(1); } 45%, 55% { transform: scale(.45); } 100% { transform: scale(1); } }
+  .bob { animation: bob 3.2s ease-in-out infinite; }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+"""
+    return svg(w, h, "Kumo Royale: anime battle royale that runs in the browser", body, style)
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     (OUT / "spacer.svg").write_text(spacer())
     for theme, t in THEMES.items():
         (OUT / f"header-{theme}.svg").write_text(header(t))
         (OUT / f"freestream-{theme}.svg").write_text(spotlight(t))
+        (OUT / f"kumo-royale-{theme}.svg").write_text(kumo(t))
         for i, project in enumerate(PROJECTS):
             (OUT / f"card-{project[0].lower()}-{theme}.svg").write_text(card(t, *project[:5], i * .3, *project[5:]))
     print(f"Wrote {len(list(OUT.glob('*.svg')))} SVGs to {OUT}")

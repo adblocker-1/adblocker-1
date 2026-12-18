@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/adblocker-1?tab=repositories"><img src="https://img.shields.io/badge/Repositories-13-2f81f7?style=flat-square&logo=github" alt="Repositories"></a>
+  <a href="https://github.com/adblocker-1?tab=repositories"><img src="https://img.shields.io/badge/Repositories-15-2f81f7?style=flat-square&logo=github" alt="Repositories"></a>
   <a href="https://github.com/adblocker-1?tab=followers"><img src="https://img.shields.io/github/followers/adblocker-1?style=flat-square&label=Followers&color=3fb950" alt="Followers"></a>
   <img src="https://komarev.com/ghpvc/?username=adblocker-1&style=flat-square&color=8250df&label=Profile+views" alt="Profile views">
 </p>
@@ -46,10 +46,12 @@ Ready-to-use custom sensors for [Paessler PRTG](https://www.paessler.com/prtg). 
   <img src="assets/spacer.svg" width="49%" alt="">
 </p>
 
-## 🎛️ Side project
+## 🎛️ Side projects
 
 <p align="center">
   <a href="https://github.com/adblocker-1/FreeStream"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/freestream-dark.svg"><img src="assets/freestream-light.svg" width="100%" alt="FreeStream: Stream Deck and Wave Link for Linux"></picture></a>
+  <br><br>
+  <a href="https://github.com/adblocker-1/Kumo_Royale"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kumo-royale-dark.svg"><img src="assets/kumo-royale-light.svg" width="100%" alt="Kumo Royale: anime battle royale that runs in the browser, with three maps, up to 100 players and bots, solo, duo and squad"></picture></a>
 </p>
 
 ## 🎁 Claude Wrapped 2026
