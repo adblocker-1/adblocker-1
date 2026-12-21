@@ -54,14 +54,6 @@ Ready-to-use custom sensors for [Paessler PRTG](https://www.paessler.com/prtg). 
   <a href="https://github.com/adblocker-1/Kumo_Royale"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/kumo-royale-dark.svg"><img src="assets/kumo-royale-light.svg" width="100%" alt="Kumo Royale: anime battle royale that runs in the browser, with three maps, up to 100 players and bots, solo, duo and squad"></picture></a>
 </p>
 
-## 🎁 Claude Wrapped 2026
-
-<p align="center">
-  <a href="https://claude.ai/artifact/FdwgtDsJT3jF31TMnw3FSU"><img src="assets/claude-wrapped-2026.svg" width="100%" alt="My Claude Wrapped 2026: 16 Claude Code sessions, 7 artifacts, 13 repos. Top genre PRTG monitoring, top artist Sophos, peak month July, favourite hour 8 pm. Claude type: the sensor whisperer."></a>
-  <br>
-  <sub>Plays on its own like a story. <a href="https://claude.ai/artifact/FdwgtDsJT3jF31TMnw3FSU">Swipe through the interactive version</a>.</sub>
-</p>
-
 ## 🧪 Tech I work with
 
 <p align="center">
