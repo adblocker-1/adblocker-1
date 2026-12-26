@@ -8,7 +8,6 @@ Usage: python3 scripts/build_assets.py
 """
 
 import base64
-import random
 import re
 from pathlib import Path
 from textwrap import wrap
@@ -284,122 +283,85 @@ def media(name, mime="image/webp"):
     return f"data:{mime};base64,{data}"
 
 
-# Drawing order, back to front: name, role, x, y, size, glow colour.
-KUMO_CAST = [
-    ("takeshi", "Spark Warden", 470, 150, 262, "#ff9a4a"),
-    ("aiko", "Sky Pilot", 938, 140, 274, "#4fd6ea"),
-    ("hikari", "Moonlight Sharpshooter", 846, 132, 280, "#a58bff"),
-    ("ren", "Silver Blade", 574, 136, 276, "#ffd36b"),
-    ("kaito", "Storm Runner", 660, 112, 300, "#ff6a4d"),
-    ("yuna", "Sunset Tactician", 762, 122, 290, "#ff8a6b"),
-]
-KUMO_TURN = 3  # seconds each fighter stays in the spotlight
+KUMO_MAPS = ["Mountain Valley", "Cherry Grove", "Tokyo", "Midori Jungle", "Suna Desert", "Snow Island"]
+KUMO_STAY = 3.5  # seconds each map is on screen
 
 
 def kumo():
-    """Animated key art for Kumo Royale. One file for both themes: the picture brings its own background."""
-    w, h, night = 1200, 400, "#1b0a14"
-    rnd = random.Random(7)
-    cycle = KUMO_TURN * len(KUMO_CAST)
-    order = sorted(KUMO_CAST, key=lambda c: c[2])  # the spotlight walks from left to right
+    """Animated banner for Kumo Royale: a tour of its maps. One file for both themes, it brings its own background."""
+    w, h, night, gold = 1200, 400, "#0b0f16", "#ffc23d"
+    n = len(KUMO_MAPS)
+    cycle = n * KUMO_STAY
+    fade = .6  # seconds of overlap between two maps
+    shown, gone = 100 / n, 100 / n + 100 * fade / cycle
 
-    glows = halos = squad = plates = ""
-    for name, role, x, y, size, colour in KUMO_CAST:
-        i = [c[0] for c in order].index(name)
-        turn = f"animation-delay:{1.8 + i * KUMO_TURN:.1f}s"
-        cx = x + size / 2
-        glows += f"""
-  <radialGradient id="glow-{name}"><stop offset="0" stop-color="{colour}" stop-opacity=".95"/><stop offset="1" stop-color="{colour}" stop-opacity="0"/></radialGradient>"""
-        halos += f"""
-<circle class="show" style="{turn}" cx="{cx:.0f}" cy="{y + size * .36:.0f}" r="{size * .7:.0f}" fill="url(#glow-{name})"/>"""
-        squad += f"""
-<g class="enter" style="animation-delay:{.15 + i * .14:.2f}s"><g class="bob" style="animation-delay:-{i * .7:.1f}s">
-  <image class="step" style="{turn}" href="{media(f'kumo-{name}.webp')}" x="{x}" y="{y}" width="{size}" height="{size}"/>
-</g></g>"""
-        pw = max(len(role) * 9.7, 90) + 36
-        px = min(max(cx - pw / 2, 500), w - pw - 20)
-        plates += f"""
-<g class="show" style="{turn}">
-  <rect x="{px:.0f}" y="326" width="{pw:.0f}" height="58" rx="10" fill="{night}" fill-opacity=".9" stroke="{colour}" stroke-width="2"/>
-  <text x="{px + pw / 2:.0f}" y="350" class="kserif" font-size="23" fill="#fff6e6" text-anchor="middle">{name.title()}</text>
-  <text x="{px + pw / 2:.0f}" y="372" class="kmono" font-size="16" fill="{colour}" text-anchor="middle">{role}</text>
-</g>"""
+    scenes = names = bars = ""
+    for i, name in enumerate(KUMO_MAPS):
+        turn = f'style="animation-delay:{i * KUMO_STAY - fade:.1f}s"'
+        # The next map fades in on top of the current one; at the end of the round the last map fades out above the first.
+        first = " first" if i == 0 else " last" if i == n - 1 else ""
+        stem = name.lower().replace(" ", "-")
+        scenes += f"""
+<g class="map{first}" {turn}><image class="zoom" {turn} href="{media(f'kumo-{stem}.webp')}" width="{w}" height="{h}"/></g>"""
+        names += f"""
+<text class="name{first} khead" {turn} x="1144" y="336" font-size="46" fill="#fff" text-anchor="end">{name}</text>"""
+        x = 1150 - (n - i) * 52
+        bars += f"""
+<rect x="{x}" y="354" width="46" height="6" fill="#fff" opacity=".35"/><rect class="bar" {turn} x="{x}" y="354" width="46" height="6" fill="{gold}"/>"""
 
-    def petals(count, size, extra=""):
-        out = ""
-        for _ in range(count):
-            dur = rnd.uniform(8, 14)
-            out += (f'<g transform="translate({rnd.randint(620, 1480)} -24) scale({rnd.uniform(.8, 1.2) * size:.2f})"{extra}>'
-                    f'<path class="petal" style="animation-duration:{dur:.1f}s;animation-delay:-{rnd.uniform(0, dur):.1f}s" '
-                    f'd="M0 0q8 -9 16 0q-6 10 -16 0" fill="{rnd.choice(["#ffb3c4", "#ff9db5", "#ffd0da"])}"/></g>')
-        return out
-
-    embers = ""
-    for _ in range(18):
-        dur = rnd.uniform(4, 8)
-        embers += (f'<circle class="ember" style="animation-duration:{dur:.1f}s;animation-delay:-{rnd.uniform(0, dur):.1f}s" '
-                   f'cx="{rnd.randint(430, 1190)}" cy="410" r="{rnd.uniform(1.4, 3):.1f}" fill="#ffb45e"/>')
-
-    word = '<text class="kserif" font-size="88" x="50" y="194"{0}>KUMO</text><text class="kserif" font-size="88" x="50" y="276"{1}>ROYALE</text>'
     body = f"""<defs>
   <clipPath id="card"><rect width="{w}" height="{h}" rx="18"/></clipPath>
-  <linearGradient id="left"><stop offset=".2" stop-color="{night}"/><stop offset=".43" stop-color="{night}" stop-opacity=".82"/><stop offset=".62" stop-color="{night}" stop-opacity="0"/></linearGradient>
-  <linearGradient id="floor" x2="0" y2="1"><stop offset=".72" stop-color="{night}" stop-opacity="0"/><stop offset="1" stop-color="{night}" stop-opacity=".85"/></linearGradient>
-  <linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <radialGradient id="seal"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff7a3c" stop-opacity="0"/></radialGradient>
-  <clipPath id="word">{word.format("", "")}</clipPath>{glows}
+  <clipPath id="button"><rect width="370" height="60"/></clipPath>
+  <linearGradient id="left"><stop offset="0" stop-color="{night}" stop-opacity=".96"/><stop offset=".34" stop-color="{night}" stop-opacity=".66"/><stop offset=".54" stop-color="{night}" stop-opacity="0"/></linearGradient>
+  <linearGradient id="floor" x2="0" y2="1"><stop offset=".7" stop-color="{night}" stop-opacity="0"/><stop offset="1" stop-color="{night}" stop-opacity=".8"/></linearGradient>
 </defs>
 <g clip-path="url(#card)">
-<rect width="{w}" height="{h}" fill="{night}"/>
-<g class="drift">
-  <image href="{media('kumo-torii.webp')}" x="240" y="0" width="960" height="420"/>
-  <circle class="seal" cx="772" cy="65" r="62" fill="url(#seal)"/>
-</g>
+<rect width="{w}" height="{h}" fill="{night}"/>{scenes}
 <rect width="{w}" height="{h}" fill="url(#left)"/>
-{petals(16, .85)}
-{embers}{halos}{squad}
-<rect width="{w}" height="{h}" fill="url(#floor)"/>
-{petals(5, 1.5, ' opacity=".9"')}{plates}
-<g transform="translate(56 48) scale(1.25)">
-  <path class="wing" fill="#fff6e6" d="M0 5 28 14 35 32 9 17ZM10 22 31 33 36 42 17 31Z"/>
-  <path class="wing wing-r" fill="#fff6e6" d="M76 5 48 14 41 32 67 17ZM66 22 45 33 40 42 59 31Z"/>
-  <path class="gem" fill="#ffda74" d="M38 0 45 12 38 29 31 12Z"/>
+<rect width="{w}" height="{h}" fill="url(#floor)"/>{names}{bars}
+<g transform="translate(56 44) scale(.95)">
+  <path class="wing" fill="#fff" d="M0 5 28 14 35 32 9 17ZM10 22 31 33 36 42 17 31Z"/>
+  <path class="wing wing-r" fill="#fff" d="M76 5 48 14 41 32 67 17ZM66 22 45 33 40 42 59 31Z"/>
+  <path fill="{gold}" d="M38 0 45 12 38 29 31 12Z"/>
 </g>
-{word.format(' fill="#fff6e6"', ' fill="#ff5a3c"')}
-<g clip-path="url(#word)"><g transform="skewX(-18)"><rect class="sweep" x="-60" y="110" width="130" height="190" fill="url(#shine)"/></g></g>
-<text class="kmono" font-size="20" x="56" y="322" fill="#fff6e6">Anime battle royale in the browser</text>
-<text class="kmono" font-size="17" x="56" y="352" fill="#ffc9a8">6 maps · up to 100 players · 6 fighters</text>
+<text class="khead" x="144" y="74" font-size="24" fill="{gold}">Free · in your browser</text>
+<text class="khead" x="52" y="178" font-size="84" fill="#fff">Kumo Royale</text>
+<text class="ktext" x="56" y="226" font-size="22" fill="#d5dbe0">{n} maps · Solo, Duo, Squad · up to 100 players</text>
+<g transform="translate(56 268)">
+  <rect width="370" height="60" fill="{gold}"/>
+  <g clip-path="url(#button)"><path class="gleam" d="M-90 0h46l-24 60h-46z" fill="#fff" opacity=".6"/></g>
+  <text class="khead" x="20" y="40" font-size="28" fill="#14100a">Play now</text>
+  <text class="ktext" x="326" y="38" font-size="19" fill="#14100a" text-anchor="end">kumo-royale.com</text>
+  <text class="khead arrow" x="338" y="40" font-size="30" fill="#14100a">›</text>
+</g>
 </g>"""
-    style = f"""  @font-face {{ font-family: KumoSerif; src: url({media("kumo-serif.woff2", "font/woff2")}) format("woff2"); }}
-  @font-face {{ font-family: KumoMono; src: url({media("kumo-mono.woff2", "font/woff2")}) format("woff2"); }}
-  .kserif {{ font-family: KumoSerif, Georgia, serif; font-weight: 900; font-style: italic; }}
-  .kmono {{ font-family: KumoMono, "Courier New", monospace; font-weight: 700; }}
-  .enter {{ animation: enter .9s cubic-bezier(.2, .9, .3, 1.15) backwards; }}
-  @keyframes enter {{ from {{ transform: translateY(300px); }} }}
-  .bob {{ animation: bob 4s ease-in-out infinite; }}
-  @keyframes bob {{ 50% {{ transform: translateY(-6px); }} }}
-  .step {{ transform-box: fill-box; transform-origin: 50% 100%; animation: step {cycle}s ease-in-out infinite; }}
-  @keyframes step {{ 0%, 16.6%, 100% {{ transform: scale(1); }} 2.5%, 14% {{ transform: scale(1.14); }} }}
-  .show {{ opacity: 0; animation: show {cycle}s ease-in-out infinite; }}
-  @keyframes show {{ 0%, 16%, 100% {{ opacity: 0; }} 2.5%, 14% {{ opacity: 1; }} }}
-  .drift {{ transform-origin: 1200px 200px; animation: drift 24s ease-in-out infinite; }}
-  @keyframes drift {{ 50% {{ transform: scale(1.07); }} }}
-  .seal {{ opacity: .35; animation: seal 5s ease-in-out infinite; }}
-  @keyframes seal {{ 50% {{ opacity: .8; }} }}
-  .petal {{ animation: fall 12s linear infinite; }}
-  @keyframes fall {{ 25% {{ transform: translate(-110px, 125px) rotate(120deg); }} 50% {{ transform: translate(-150px, 250px) rotate(200deg); }} 75% {{ transform: translate(-270px, 375px) rotate(330deg); }} 100% {{ transform: translate(-320px, 560px) rotate(420deg); }} }}
-  .ember {{ opacity: 0; animation: ember 6s ease-out infinite; }}
-  @keyframes ember {{ 15% {{ opacity: .9; }} 100% {{ transform: translate(50px, -330px); opacity: 0; }} }}
-  .sweep {{ animation: sweep 7s ease-in-out 2s infinite; }}
-  @keyframes sweep {{ 0% {{ transform: translateX(0); }} 28%, 100% {{ transform: translateX(680px); }} }}
+    style = f"""  @font-face {{ font-family: KumoHead; src: url({media("kumo-head.woff2", "font/woff2")}) format("woff2"); }}
+  @font-face {{ font-family: KumoText; src: url({media("kumo-text.woff2", "font/woff2")}) format("woff2"); }}
+  .khead {{ font-family: KumoHead, "Arial Narrow", sans-serif; font-weight: 700; }}
+  .ktext {{ font-family: KumoText, "Segoe UI", sans-serif; font-weight: 600; }}
+  .map {{ opacity: 0; animation: map {cycle}s linear infinite; }}
+  @keyframes map {{ 0% {{ opacity: 0; }} {gone - shown:.1f}%, {gone:.1f}% {{ opacity: 1; }} {gone + .1:.1f}%, 100% {{ opacity: 0; }} }}
+  .map.first {{ animation-name: map-first; }}
+  @keyframes map-first {{ 0%, {gone:.1f}% {{ opacity: 1; }} {gone + .1:.1f}%, 100% {{ opacity: 0; }} }}
+  .map.last {{ animation-name: map-last; }}
+  @keyframes map-last {{ 0% {{ opacity: 0; }} {gone - shown:.1f}%, {shown:.1f}% {{ opacity: 1; }} {gone:.1f}%, 100% {{ opacity: 0; }} }}
+  .name {{ opacity: 0; animation: name {cycle}s linear infinite; }}
+  @keyframes name {{ 0% {{ opacity: 0; }} {gone - shown:.1f}%, {shown - 1.5:.1f}% {{ opacity: 1; }} {shown:.1f}%, 100% {{ opacity: 0; }} }}
+  .zoom {{ transform-origin: 850px 200px; animation: zoom {cycle}s linear infinite; }}
+  @keyframes zoom {{ 0% {{ transform: scale(1); }} {gone + .1:.1f}%, 100% {{ transform: scale(1.12); }} }}
+  .bar {{ transform-box: fill-box; transform-origin: 0 50%; transform: scaleX(0); animation: bar {cycle}s linear infinite; }}
+  @keyframes bar {{ 0% {{ transform: scaleX(0); }} {shown:.1f}%, {gone - 1:.1f}% {{ transform: scaleX(1); }} {gone - .9:.1f}%, 100% {{ transform: scaleX(0); }} }}
   .wing {{ transform-origin: 38px 30px; animation: wing 3.5s ease-in-out infinite; }}
   .wing-r {{ animation-name: wing-r; }}
-  @keyframes wing {{ 50% {{ transform: rotate(7deg); }} }}
-  @keyframes wing-r {{ 50% {{ transform: rotate(-7deg); }} }}
-  .gem {{ animation: gem 3.5s ease-in-out infinite; }}
-  @keyframes gem {{ 50% {{ transform: translateY(-3px); }} }}
+  @keyframes wing {{ 50% {{ transform: rotate(8deg); }} }}
+  @keyframes wing-r {{ 50% {{ transform: rotate(-8deg); }} }}
+  .gleam {{ animation: gleam 5s ease-in-out 1s infinite; }}
+  @keyframes gleam {{ 0% {{ transform: none; }} 30%, 100% {{ transform: translateX(560px); }} }}
+  .arrow {{ animation: arrow 1.4s ease-in-out infinite; }}
+  @keyframes arrow {{ 50% {{ transform: translateX(6px); }} }}
+  @media (prefers-reduced-motion: reduce) {{ .first {{ opacity: 1; }} }}
 """
-    return svg(w, h, "Kumo Royale: anime battle royale in the browser", body, style)
+    return svg(w, h, "Kumo Royale: free anime battle royale in your browser", body, style)
 
 
 def main():
