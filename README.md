@@ -51,7 +51,7 @@ Ready-to-use custom sensors for [Paessler PRTG](https://www.paessler.com/prtg). 
 <p align="center">
   <a href="https://github.com/adblocker-1/FreeStream"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/freestream-dark.svg"><img src="assets/freestream-light.svg" width="100%" alt="FreeStream: Stream Deck and Wave Link for Linux"></picture></a>
   <br><br>
-  <a href="https://github.com/adblocker-1/Kumo_Royale"><img src="assets/kumo-royale.svg" width="100%" alt="Kumo Royale: anime battle royale in the browser, with six maps, six fighters and up to 100 players"></a>
+  <a href="https://kumo-royale.com"><img src="assets/kumo-royale.svg" width="100%" alt="Kumo Royale: free anime battle royale in your browser, with six maps and up to 100 players. Play now at kumo-royale.com"></a>
 </p>
 
 ## 🧪 Tech I work with
